@@ -1,6 +1,6 @@
 /*
  * 
- * 2019-06-19
+ * 2026-12-11
  * 
  * Arduino Nano 168
  *    
@@ -62,7 +62,7 @@
 //int [pin] = 0;              // DNU - RX PIN
 //int [pin] = 1;              // DNU - TX PIN
 int advLed = 2;               // Dig I/O
-//int [pin] = 3;              // Dig I/O         PWM
+int txLed = 3;                // Dig I/O         PWM
 //int [pin] = 4;              // Dig I/O
 //int [pin] = 5;              // Dig I/O         PWM
 //int [pin] = 6;              // Dig I/O         PWM
@@ -170,7 +170,8 @@ void setup() {
   #endif
   pinMode(PTT, OUTPUT);
   pinMode(advLed, OUTPUT);
-  digitalWrite(PTT, HIGH);
+  pinMode(txLed, OUTPUT);
+  ptt(HIGH);
   randomSeed(analogRead(A0));
   txEn = true;
   digitalWrite(advLed, !novice);                              // if in Advanced mode, turn on LED
@@ -261,13 +262,19 @@ void dtmfListen() {                                           // Listen for comm
   delay(1);
 }
 
+//============  PTT Function  ============
+void ptt(bool state) {                                        // PTT Sub Routine
+  digitalWrite(PTT, state);
+  digitalWrite(txLed, !state);
+}
+
 //============  Beacon Function  ============
 void beacon() {                                               // Beacon Sub Routine
   #ifdef DEBUG_ON
     Serial.println(F("Beacon Sub-routine called"));
   #endif
   rxEn = false;
-  digitalWrite(PTT, LOW);
+  ptt(LOW);
   delay(1500);
   for (int c = 0; c < 2; c++) {                               // Loop through the entire beacon string 2 times with a 1.5 second delay between loops
     for (int i = 0; i < sizeof(beaconString) - 1; i++)        // Loop through the string and get each character one at a time until the end is reached
@@ -279,7 +286,7 @@ void beacon() {                                               // Beacon Sub Rout
     delay(1500);
   }
   delay(500);
-  digitalWrite(PTT, HIGH);
+  ptt(HIGH);
   rxEn = true;
 }
 
@@ -292,7 +299,7 @@ void dtmfOne() {                                              // Enable timed TX
   txEn = false;
   rxEn = false;
   delay(1500);
-  digitalWrite(PTT, LOW);
+  ptt(LOW);
   delay(1500);
   for (int i = 0; i < sizeof(cmdValue1) - 1; i++)             // Command Acknowledge loop
   {
@@ -301,7 +308,7 @@ void dtmfOne() {                                              // Enable timed TX
     getChar(tmpChar);
   }
   delay(500);
-  digitalWrite(PTT, HIGH);
+  ptt(HIGH);
   txEn = true;                                                // set the flag to enable transmissions
   rxEn = true;
   cmd = 0;
@@ -320,7 +327,7 @@ void dtmfTwo() {                                              // Increase WPM by
   txEn = false;
   rxEn = false;
   delay(1500);
-  digitalWrite(PTT, LOW);
+  ptt(LOW);
   delay(1500);
   for (int i = 0; i < sizeof(cmdValue2) - 1; i++)             // Command Acknowledge loop
   {
@@ -329,7 +336,7 @@ void dtmfTwo() {                                              // Increase WPM by
     getChar(tmpChar);
   }
   delay(500);
-  digitalWrite(PTT, HIGH);
+  ptt(HIGH);
   if (wpmCW < 5) {
     wpmCW++;
   } else {
@@ -355,7 +362,7 @@ void dtmfThree() {                                            // Set mode to Nov
   txEn = false;
   rxEn = false;
   delay(1500);
-  digitalWrite(PTT, LOW);
+  ptt(LOW);
   delay(1500);
   for (int i = 0; i < sizeof(cmdValue3) - 1; i++)             // Command Acknowledge loop
   {
@@ -364,7 +371,7 @@ void dtmfThree() {                                            // Set mode to Nov
     getChar(tmpChar);
   }
   delay(500);
-  digitalWrite(PTT, HIGH);
+  ptt(LOW);
   novice = true;
   digitalWrite(advLed, LOW);
   rMin = 60000;                                               // 60 seconds (1 minute)
@@ -390,7 +397,7 @@ void dtmfFour() {                                             // Disable timed T
   txEn = false;
   rxEn = false;
   delay(1500);
-  digitalWrite(PTT, LOW);
+  ptt(LOW);
   delay(1500);
   for (int i = 0; i < sizeof(cmdValue4) - 1; i++)             // Command Acknowledge loop
   {
@@ -399,7 +406,7 @@ void dtmfFour() {                                             // Disable timed T
     getChar(tmpChar);
   }
   delay(500);
-  digitalWrite(PTT, HIGH);
+  ptt(HIGH);
   txEn = false;
   rxEn = true;
   cmd = 0;
@@ -418,7 +425,7 @@ void dtmfFive() {                                             // Decrease WPM by
   txEn = false;
   rxEn = false;
   delay(1500);
-  digitalWrite(PTT, LOW);
+  ptt(LOW);
   delay(1500);
   for (int i = 0; i < sizeof(cmdValue5) - 1; i++)             // Command Acknowledge loop
   {
@@ -427,7 +434,7 @@ void dtmfFive() {                                             // Decrease WPM by
     getChar(tmpChar);
   }
   delay(500);
-  digitalWrite(PTT, HIGH);
+  ptt(HIGH);
   if (wpmCW > 0) {
     wpmCW--;
   } else {
@@ -453,7 +460,7 @@ void dtmfFive() {                                             // Decrease WPM by
   txEn = false;
   rxEn = false;
   delay(1500);
-  digitalWrite(PTT, LOW);
+  ptt(LOW);
   delay(1500);
   for (int i = 0; i < sizeof(cmdValue6) - 1; i++)             // Command Acknowledge loop
   {
@@ -462,7 +469,7 @@ void dtmfFive() {                                             // Decrease WPM by
     getChar(tmpChar);
   }
   delay(500);
-  digitalWrite(PTT, HIGH);
+  ptt(HIGH);
   novice = false;
   digitalWrite(advLed, HIGH);
   rMin = 300000;                                              // 300 seconds (5 minutes)
@@ -488,7 +495,7 @@ void dtmfSeven() {                                            // 7.5 second tone
   txEn = false;
   rxEn = false;
   delay(1500);
-  digitalWrite(PTT, LOW);
+  ptt(LOW);
   delay(1500);
   for (int i = 0; i < sizeof(cmdValue7) - 1; i++)             // Command Acknowledge loop
   {
@@ -501,7 +508,7 @@ void dtmfSeven() {                                            // 7.5 second tone
   delay(7500);
   noTone(audio);
   delay(500);
-  digitalWrite(PTT, HIGH);
+  ptt(HIGH);
   txEn = storage;
   rxEn = true;
   cmd = 0;
@@ -516,7 +523,7 @@ void dtmfError() {                                            // Did not underst
   txEn = false;
   rxEn = false;
   delay(1500);
-  digitalWrite(PTT, LOW);
+  ptt(LOW);
   delay(1500);
   for (int i = 0; i < 3; i++)                                 // 3 error beeps
   {
@@ -526,7 +533,7 @@ void dtmfError() {                                            // Did not underst
     delay(500);
   }
   delay(500);
-  digitalWrite(PTT, HIGH);
+  ptt(HIGH);
   txEn = storage;                                             // place unit back in same mode
   rxEn = true;
   cmd = 0;
